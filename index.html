@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b2a1e" />
+  <title>Trivia Navideña · 5S y 8 Desperdicios</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nieve navideña de fondo -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Confeti de celebración -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Serie de luces navideñas -->
+  <div class="christmas-lights" aria-hidden="true">
+    <span class="bulb red"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb green"></span>
+    <span class="bulb blue"></span>
+    <span class="bulb red"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb green"></span>
+    <span class="bulb blue"></span>
+    <span class="bulb red"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb green"></span>
+    <span class="bulb blue"></span>
+    <span class="bulb red"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb green"></span>
+    <span class="bulb blue"></span>
+  </div>
+
+  <!-- Encabezado -->
+  <header class="app-header">
+    <div class="brand-group">
+      <img src="axiom_logo_wht_rgb.png" alt="Axiom" class="brand-logo" />
+      <div class="brand-divider" aria-hidden="true"></div>
+      <div class="title-block">
+        <h1>Trivia Navideña</h1>
+        <p>5S y los 8 Desperdicios</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="score-pill" title="Aciertos y turnos jugados">
+        <span class="score-item">✅ <strong id="score-correct">0</strong></span>
+        <span class="score-divider">/</span>
+        <span class="score-item"><strong id="score-total">0</strong></span>
+      </div>
+
+      <button id="btn-inventory" class="icon-btn icon-btn-prize" type="button" aria-label="Premios e inventario" title="Premios e inventario">
+        🎁
+      </button>
+      <button id="btn-sound" class="icon-btn" type="button" aria-label="Activar o silenciar sonido" title="Sonido">
+        🔊
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+        ⛶
+      </button>
+      <button id="btn-reset" class="icon-btn" type="button" aria-label="Reiniciar marcador y preguntas" title="Reiniciar sesión">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="main-stage">
+    <!-- ==================== PANTALLA 1: RULETA ==================== -->
+    <section id="view-roulette" class="view active" aria-label="Ruleta navideña">
+      <div class="roulette-layout">
+        <!-- Contenedor de la ruleta -->
+        <div class="wheel-column">
+          <div class="wheel-frame">
+            <div id="wheel-pointer" class="wheel-pointer" aria-hidden="true"></div>
+            <canvas id="wheel-canvas" width="520" height="520" aria-label="Ruleta de categorías de 5S y 8 Desperdicios"></canvas>
+            <button id="btn-hub-spin" class="wheel-hub-btn" type="button" aria-label="Girar ruleta">
+              <span>GIRAR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel derecho / inferior -->
+        <div class="info-column">
+          <div class="festive-panel">
+            <div class="holly-badge">🎄 Edición Especial Navidad 🎅</div>
+            <h2>¡Elige tu nivel y gira la ruleta!</h2>
+            <p class="panel-desc">
+              A mayor complejidad de la pregunta de <strong>5S y 8 Desperdicios</strong>, mejor será el <strong>premio</strong> si respondes bien en <strong>30 segundos</strong>.
+            </p>
+
+            <!-- Selector de complejidad -->
+            <div class="difficulty-picker-block">
+              <div class="picker-header">
+                <span class="picker-title">1. Elige la complejidad:</span>
+                <button id="btn-diff-random" class="random-diff-btn" type="button" data-diff="aleatoria">
+                  🎲 Aleatoria
+                </button>
+              </div>
+              <div class="prize-tiers-legend" id="difficulty-selector" role="radiogroup" aria-label="Selector de complejidad de pregunta">
+                <!-- Generado dinámicamente con stock en vivo -->
+              </div>
+            </div>
+
+            <div id="landing-banner" class="landing-banner hidden" role="status" aria-live="polite">
+              <span id="landing-icon" class="landing-icon">🎄</span>
+              <div>
+                <div class="landing-label">Categoría seleccionada</div>
+                <div id="landing-name" class="landing-name">Seiri y Seiton</div>
+              </div>
+            </div>
+
+            <button id="btn-spin" class="btn-primary-festive" type="button">
+              <span class="btn-emoji">🎡</span>
+              <span class="btn-spin-copy">
+                <span class="btn-spin-main">¡GIRAR RULETA!</span>
+                <small id="spin-level-indicator" class="btn-spin-sub">Nivel elegido: ⭐ Fácil</small>
+              </span>
+            </button>
+
+            <div class="deck-status-row">
+              <span>❄️ <span id="remaining-count">16</span> preguntas en este nivel</span>
+              <button id="btn-open-inv-link" class="inv-inline-link" type="button">🎁 Editar inventario</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: PREGUNTA ==================== -->
+    <section id="view-question" class="view" aria-label="Pregunta de trivia">
+      <div class="question-card">
+        <!-- Barra superior de categoría + premio + reloj -->
+        <div class="question-top">
+          <div class="question-meta-group">
+            <div class="category-chip" id="q-category-chip">
+              <span id="q-category-icon" class="cat-icon">🎄</span>
+              <div>
+                <div id="q-category-name" class="cat-name">Seiri y Seiton</div>
+                <div id="q-category-sub" class="cat-sub">Clasificar y Ordenar</div>
+              </div>
+            </div>
+
+            <div class="prize-stake-chip diff-facil" id="q-prize-chip">
+              <div class="prize-stake-top">
+                <span id="q-difficulty-badge" class="diff-label">⭐ Fácil</span>
+                <span class="prize-stake-tag">Premio en juego</span>
+              </div>
+              <div class="prize-stake-name">
+                <span id="q-prize-icon">🎁</span>
+                <strong id="q-prize-name">Cilindro</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-widget" id="timer-widget" aria-live="off">
+            <svg class="timer-ring" viewBox="0 0 80 80">
+              <circle class="timer-ring-bg" cx="40" cy="40" r="34"></circle>
+              <circle id="timer-ring-progress" class="timer-ring-progress" cx="40" cy="40" r="34"></circle>
+            </svg>
+            <div class="timer-value">
+              <span id="timer-seconds">30</span>
+              <small>seg</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra horizontal de tiempo -->
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+
+        <!-- Texto de la pregunta -->
+        <div class="question-text-wrap">
+          <h2 id="question-text" class="question-text">
+            ¿Cuál es el objetivo principal de la primera "S" (Seiri)?
+          </h2>
+        </div>
+
+        <!-- Opciones de respuesta -->
+        <div id="options-grid" class="options-grid" role="group" aria-label="Opciones de respuesta">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL DE RESULTADO (CELEBRACIÓN / TRISTE) ==================== -->
+  <div id="result-modal" class="result-modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div id="result-card" class="result-card">
+      <div id="result-emoji" class="result-emoji">🎉</div>
+      <h2 id="result-title" class="result-title">¡FELICIDADES!</h2>
+      <p id="result-subtitle" class="result-subtitle">¡Excelente respuesta navideña!</p>
+
+      <div id="prize-won-box" class="prize-won-box hidden">
+        <div class="prize-won-ribbon">🎁 ¡PREMIO GANADO!</div>
+        <div class="prize-won-main">
+          <span id="prize-won-icon" class="prize-won-icon">🎒</span>
+          <div>
+            <div id="prize-won-name" class="prize-won-name">Mochila</div>
+            <div id="prize-won-meta" class="prize-won-meta">Nivel Experto · Restan 4 en inventario</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="correct-answer-box" class="correct-answer-box hidden">
+        <span class="correct-label">Respuesta correcta:</span>
+        <strong id="correct-answer-text"></strong>
+      </div>
+
+      <div class="explanation-box">
+        <span class="explanation-tag">💡 Para recordar</span>
+        <p id="result-explanation"></p>
+      </div>
+
+      <button id="btn-next-turn" class="btn-primary-festive btn-next" type="button">
+        <span>🎄 Volver a la Ruleta</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE INVENTARIO DE PREMIOS ==================== -->
+  <div id="inventory-modal" class="result-modal hidden" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+    <div class="inventory-card">
+      <div class="inventory-header">
+        <div>
+          <h2 id="inventory-title">🎁 Inventario de Premios</h2>
+          <p>Ajusta las existencias reales. Cada acierto descuenta 1 premio automáticamente.</p>
+        </div>
+        <button id="btn-close-inventory" class="close-modal-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="inventory-list" class="inventory-list">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <div class="inventory-footer">
+        <button id="btn-reset-inventory" class="btn-secondary-modal" type="button">↺ Restaurar iniciales</button>
+        <button id="btn-save-inventory" class="btn-primary-festive btn-save-inv" type="button">✓ Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts clásicos (funciona también abriendo index.html directo sin servidor) -->
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

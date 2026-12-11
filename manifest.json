@@ -1,0 +1,10 @@
+{
+  "name": "Trivia Navideña 5S y 8 Desperdicios",
+  "short_name": "Trivia 5S",
+  "description": "Trivia navideña con ruleta sobre 5S y los 8 Desperdicios",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2a1e",
+  "theme_color": "#0b2a1e"
+}
